@@ -1,0 +1,29 @@
+{
+  "threshold": 0.32999999999999985,
+  "target": "Churn Value",
+  "model": "Gradient Boosting",
+  "model_type": "sklearn",
+  "input_features": [
+    "Gender",
+    "Senior Citizen",
+    "Partner",
+    "Dependents",
+    "Tenure Months",
+    "Phone Service",
+    "Multiple Lines",
+    "Internet Service",
+    "Online Security",
+    "Online Backup",
+    "Device Protection",
+    "Tech Support",
+    "Streaming TV",
+    "Streaming Movies",
+    "Contract",
+    "Paperless Billing",
+    "Payment Method",
+    "Monthly Charges",
+    "Total Charges"
+  ],
+  "random_seed": 42,
+  "validation_f1": 0.6536144578313253
+}

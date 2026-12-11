@@ -1,0 +1,75 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Data (exclude original/private datasets)
+data/*
+!data/README.md
+
+# Model artifacts (exclude generated binaries)
+# Keep required production model artifacts in Git
+models/*
+!models/.gitkeep
+!models/README.md
+!models/metadata.json
+!models/input_schema.json
+!models/preprocessor.joblib
+!models/selected_baseline.joblib
+
+# Results
+results/*
+!results/.gitkeep
+!results/README.md
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Build outputs
+build/
+dist/
+*.egg-info/
+
+# Coverage and test outputs
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local agent runtime hooks
+.github/modernize/
+
+# Local customer uploads and generated exports
+uploads/
+reports/
+tmp_uploads/
+test_uploads/
+ann_verification/
+
+# Temporary files and backups
+*.upload.tmp
+*.report.tmp
+*.tmp
+*.temp
+*.log
+*.before-*
+*.bak
+*.swp
+
+# Streamlit secrets
+.streamlit/secrets.toml

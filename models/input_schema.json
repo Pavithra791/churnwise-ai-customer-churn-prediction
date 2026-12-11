@@ -1,0 +1,175 @@
+{
+  "Gender": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "Female",
+      "Male"
+    ],
+    "default": "Male"
+  },
+  "Senior Citizen": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes"
+    ],
+    "default": "No"
+  },
+  "Partner": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes"
+    ],
+    "default": "No"
+  },
+  "Dependents": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes"
+    ],
+    "default": "No"
+  },
+  "Tenure Months": {
+    "kind": "numeric",
+    "dtype": "int64",
+    "choices": [],
+    "default": 29.0
+  },
+  "Phone Service": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "Yes",
+      "No"
+    ],
+    "default": "Yes"
+  },
+  "Multiple Lines": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes",
+      "No phone service"
+    ],
+    "default": "No"
+  },
+  "Internet Service": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "Fiber optic",
+      "DSL",
+      "No"
+    ],
+    "default": "Fiber optic"
+  },
+  "Online Security": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes",
+      "No internet service"
+    ],
+    "default": "No"
+  },
+  "Online Backup": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "No internet service",
+      "Yes"
+    ],
+    "default": "No"
+  },
+  "Device Protection": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes",
+      "No internet service"
+    ],
+    "default": "No"
+  },
+  "Tech Support": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes",
+      "No internet service"
+    ],
+    "default": "No"
+  },
+  "Streaming TV": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "Yes",
+      "No",
+      "No internet service"
+    ],
+    "default": "Yes"
+  },
+  "Streaming Movies": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes",
+      "No internet service"
+    ],
+    "default": "No"
+  },
+  "Contract": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "Month-to-month",
+      "One year",
+      "Two year"
+    ],
+    "default": "Month-to-month"
+  },
+  "Paperless Billing": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "No",
+      "Yes"
+    ],
+    "default": "Yes"
+  },
+  "Payment Method": {
+    "kind": "categorical",
+    "dtype": "object",
+    "choices": [
+      "Electronic check",
+      "Credit card (automatic)",
+      "Bank transfer (automatic)",
+      "Mailed check"
+    ],
+    "default": "Electronic check"
+  },
+  "Monthly Charges": {
+    "kind": "numeric",
+    "dtype": "float64",
+    "choices": [],
+    "default": 70.57499999999999
+  },
+  "Total Charges": {
+    "kind": "numeric",
+    "dtype": "float64",
+    "choices": [],
+    "default": 1389.2
+  }
+}
