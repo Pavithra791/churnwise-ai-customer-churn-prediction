@@ -1,52 +1,85 @@
 # Customer Churn Prediction Using Deep Learning
 
-A reproducible Python project for estimating customer churn from the Telco Customer Churn dataset. The original academic Jupyter notebook is preserved under `notebooks/`; its saved cell outputs were cleared before publication to avoid embedding customer rows and temporary runtime links. The modular Python implementation under `src/churn_prediction/` and the local Streamlit dashboard (`app/streamlit_app.py`) form the primary, tested workflow.
+**ChurnWise AI** is a reproducible Python project for predicting customer churn using the Telco Customer Churn dataset. It combines an Artificial Neural Network (ANN), classical machine learning models, leakage-aware preprocessing, model evaluation, and a local Streamlit dashboard.
 
-## Problem statement
+The original academic Jupyter notebook is preserved under `notebooks/`. Its saved cell outputs were cleared before publication to avoid embedding customer rows and temporary runtime links.
 
-Customer churn reduces recurring revenue and increases customer-acquisition costs. Identifying at-risk customers early enables retention teams to target interventions before cancellation occurs. Because churn datasets are typically imbalanced and false negatives (missed churners) carry business cost, evaluation must go beyond raw accuracy and examine precision-recall trade-offs.
+The modular Python implementation under `src/churn_prediction/` and the Streamlit application under `app/streamlit_app.py` form the primary workflow.
+
+## Problem Statement
+
+Customer churn reduces recurring revenue and increases customer-acquisition costs. Identifying customers who are likely to leave enables businesses to prioritize retention activities.
+
+Churn prediction is an imbalanced classification problem. Therefore, evaluating a model using accuracy alone can be misleading. Precision, recall, F1-score, ROC-AUC, and PR-AUC provide a more informative assessment of predictive performance.
 
 ## Solution
 
-The pipeline loads and validates the Telco Customer Churn dataset, performs a stratified 70% / 15% / 15% train/validation/test split, fits numeric and categorical preprocessing strictly on the training split to prevent data leakage, trains an Artificial Neural Network (ANN) alongside Logistic Regression and Gradient Boosting baselines, selects the best model and decision threshold using validation data only, and evaluates the frozen selection once on the held-out test split. A local **ChurnWise AI** Streamlit dashboard (`app/streamlit_app.py`) and a validated Python inference helper (`predict_customer_churn`) support single-customer predictions after training.
+This project implements an end-to-end customer churn prediction pipeline.
+
+The pipeline:
+
+1. Loads and validates the Telco Customer Churn dataset.
+2. Performs a stratified 70% / 15% / 15% train, validation, and test split.
+3. Fits numeric and categorical preprocessing only on the training split to prevent data leakage.
+4. Trains an Artificial Neural Network alongside Logistic Regression and Gradient Boosting models.
+5. Compares candidate models using validation PR-AUC.
+6. Tunes the classification threshold using validation F1-score.
+7. Evaluates the selected model once on the held-out test split.
+8. Saves model artifacts, metadata, and input schema information.
+9. Provides validated Python inference and a local Streamlit dashboard.
+
+The deployment model is selected based on validation performance rather than assuming that the neural network must be the best-performing model.
 
 ## Features
 
-- Excel (`.xlsx`, `.xls`), CSV, or ZIP dataset loading with schema and binary-target validation.
-- Stratified 70% / 15% / 15% train/validation/test split (`random_state=42`).
-- Leakage-aware preprocessing fitted on the training split only (median imputation + standard scaling for numeric features; most-frequent imputation + one-hot encoding with `handle_unknown="ignore"` for categorical features).
-- TensorFlow/Keras ANN (`Dense(32)` -> `Dropout(0.25)` -> `Dense(16)` -> `Dropout(0.15)` -> `Dense(1, sigmoid)`) with balanced class weights and `EarlyStopping`.
-- Baseline comparisons against Logistic Regression (balanced class weights) and Gradient Boosting.
-- Validation-only model selection ranked by PR-AUC and validation-only F1 threshold tuning (0.10–0.90).
-- One-time final evaluation on the held-out test split with saved JSON report and confusion matrix, ROC, PR, and ANN training history plots.
-- Artifact persistence supporting both ANN (`.keras`) and scikit-learn (`.joblib`) models with schema and metadata validation.
-- Local **ChurnWise AI** Streamlit application (`127.0.0.1:8501`) with individual prediction, model performance, bulk CSV/XLSX analysis, risk segmentation, analytics, and in-memory report downloads.
+- Excel (`.xlsx`, `.xls`), CSV, and ZIP dataset loading with schema and binary-target validation.
+- Stratified 70% / 15% / 15% train, validation, and test split using `random_state=42`.
+- Leakage-aware preprocessing fitted only on the training split.
+- Median imputation and standard scaling for numeric features.
+- Most-frequent imputation and one-hot encoding for categorical features.
+- TensorFlow/Keras Artificial Neural Network with dropout and early stopping.
+- Logistic Regression and Gradient Boosting baseline comparisons.
+- Validation-only model selection ranked by PR-AUC.
+- Validation-only F1-based decision threshold tuning.
+- Final evaluation on the held-out test dataset.
+- Saved evaluation reports and confusion matrix, ROC, precision-recall, and ANN training-history plots.
+- Model artifact persistence and input schema validation.
+- Validated single-customer Python inference.
+- Local Streamlit dashboard with individual predictions, bulk analysis, risk segmentation, model performance, and report downloads.
+- Automated unit and regression tests.
 
-## Technology stack
+## Technology Stack
 
-- **Language:** Python 3.11 (3.11.9 verified)
-- **Deep Learning:** TensorFlow / Keras 2.16.1
-- **Classical ML & Preprocessing:** scikit-learn 1.5.2, joblib
-- **Data & Visualization:** pandas, NumPy, openpyxl, matplotlib
-- **Web Interface:** Streamlit 1.44.1
-- **Testing:** pytest
+| Category | Technology |
+|---|---|
+| Programming language | Python 3.11 |
+| Deep learning | TensorFlow / Keras 2.16.1 |
+| Machine learning | scikit-learn 1.5.2 |
+| Data processing | pandas, NumPy |
+| Data loading | openpyxl |
+| Model persistence | joblib |
+| Visualization | matplotlib |
+| Web application | Streamlit 1.44.1 |
+| Testing | pytest |
+| Version control | Git and GitHub |
 
-## Architecture
+## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Telco churn dataset] --> B[Dataset validation]
-    B --> C[Stratified train / validation / test split]
-    C --> D[Preprocessing fitted on training split]
-    D --> E[ANN, Logistic Regression, and Gradient Boosting training]
-    E --> F[Validation PR-AUC model selection]
-    F --> G[Validation F1 threshold tuning]
-    G --> H[One-time final test evaluation]
-    F --> I[Selected model, preprocessor, metadata, and input schema]
-    I --> J[Python inference helper & Local Streamlit Dashboard]
+    A[Telco Churn Dataset] --> B[Dataset Validation]
+    B --> C[Stratified Train / Validation / Test Split]
+    C --> D[Training-Only Preprocessing]
+    D --> E[ANN, Logistic Regression, Gradient Boosting]
+    E --> F[Validation PR-AUC Model Selection]
+    F --> G[Validation F1 Threshold Tuning]
+    G --> H[Final Test Evaluation]
+    F --> I[Selected Model and Preprocessing Artifacts]
+    I --> J[Python Inference API]
+    I --> K[Local Streamlit Dashboard]
 ```
 
-## Folder structure
+## Repository Structure
 
 ```text
 customer-churn-prediction-deep-learning/
@@ -54,7 +87,27 @@ customer-churn-prediction-deep-learning/
 │   └── streamlit_app.py
 ├── data/
 │   └── README.md
+├── docs/
+│   ├── CODE_COVERAGE_REPORT.md
+│   ├── FINAL_TECHNICAL_AUDIT.md
+│   ├── FINAL_VERIFICATION_REPORT.md
+│   ├── audit_summary.json
+│   └── verification/
+│       └── browser/
+│           ├── 01_dashboard.png
+│           ├── 02_customer_prediction_form.png
+│           ├── 03_customer_prediction_result.png
+│           ├── 04_bulk_customer_analysis.png
+│           ├── 05_bulk_upload_results.png
+│           ├── 06_customer_segmentation.png
+│           ├── 07_model_performance.png
+│           ├── 08_about_project.png
+│           └── 09_downloads_verified.png
 ├── models/
+│   ├── input_schema.json
+│   ├── metadata.json
+│   ├── preprocessor.joblib
+│   ├── selected_baseline.joblib
 │   └── .gitkeep
 ├── notebooks/
 │   └── Customer_Churn_Prediction_Deep_Learning.ipynb
@@ -77,134 +130,353 @@ customer-churn-prediction-deep-learning/
 │       └── upload.py
 ├── tests/
 │   ├── test_artifacts.py
+│   ├── test_batch_predict.py
 │   ├── test_data_loader.py
 │   ├── test_evaluate.py
+│   ├── test_model.py
 │   ├── test_predict.py
 │   ├── test_preprocessing.py
-│   ├── test_streamlit_app.py
-│   ├── test_upload.py
-│   ├── test_batch_predict.py
+│   ├── test_reporting.py
 │   ├── test_segmentation.py
-│   └── test_reporting.py
-├── .gitignore
+│   ├── test_streamlit_app.py
+│   └── test_upload.py
 ├── .streamlit/
 │   └── config.toml
+├── .gitignore
+├── LICENSE
 ├── pyproject.toml
 ├── README.md
 └── requirements.txt
 ```
 
-## Installation (Windows 11 / PowerShell)
+## Installation
 
-Python 3.11 (recommended, `<3.13`) is required to match `pyproject.toml` and `tensorflow==2.16.1`.
+### Requirements
+
+- Windows 11 or another supported Python environment.
+- Python 3.11 (recommended).
+- Git.
+- The project dataset, obtained separately.
+
+Python 3.11 is recommended for compatibility with TensorFlow 2.16.1.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/Pavithra791/churnwise-ai-customer-churn-prediction.git
+
+cd churnwise-ai-customer-churn-prediction
+```
+
+### 2. Create a virtual environment
 
 ```powershell
 py -3.11 -m venv .venv
+```
+
+### 3. Activate the environment
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script activation, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate the environment again.
+
+### 4. Install dependencies
+
+```powershell
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
+
 pip install -e .
 ```
 
-If PowerShell blocks script activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal session and activate again.
+## Dataset Setup
 
-## Dataset setup
+The dataset is not included in this repository. This avoids redistributing third-party data and committing unnecessary dataset files.
 
-**The dataset is not included in this repository** to avoid redistributing third-party data or large binary files.
+1. Obtain the Telco Customer Churn dataset (`Telco_customer_churn.xlsx`) from its original source.
+2. Review the dataset's license and usage terms.
+3. Place the dataset inside the `data/` directory.
+4. Alternatively, provide the dataset path directly through the training command.
 
-1. Obtain the Telco Customer Churn dataset (`Telco_customer_churn.xlsx`) from its original source and review its license/terms.
-2. Place `Telco_customer_churn.xlsx` inside `data/` (ignored by Git), or pass its path directly via `--data`.
-3. See [data/README.md](data/README.md) for supported formats (`.xlsx`, `.xls`, `.csv`, or `.zip`).
+Example:
 
-## Training
+```text
+data/
+└── Telco_customer_churn.xlsx
+```
 
-Run the end-to-end training, validation selection, and test evaluation pipeline from the repository root:
+Supported training dataset formats include `.xlsx`, `.xls`, `.csv`, and `.zip`.
+
+See [`data/README.md`](data/README.md) for dataset setup details.
+
+## Model Training
+
+Run the training pipeline from the project root:
 
 ```powershell
 python -m churn_prediction.train --data .\data\Telco_customer_churn.xlsx
 ```
 
-Optional training flags:
+Optional training parameters:
 
 ```powershell
 python -m churn_prediction.train --data .\data\Telco_customer_churn.xlsx --epochs 100 --batch-size 32
 ```
 
-Training saves model artifacts (`selected_baseline.joblib` or `churn_ann.keras`, `preprocessor.joblib`, `metadata.json`, `input_schema.json`) to `models/` and evaluation outputs (`validation_model_comparison.csv`, `evaluation_report.json`, and PNG plots) to `results/`. Generated binaries and plots are excluded from Git via `.gitignore`.
+The pipeline performs preprocessing, model training, validation-based model selection, threshold tuning, and final test evaluation.
 
-## Prediction (Python API)
+### Model Selection Strategy
 
-After training, you can run validated single-customer inference programmatically using `load_artifacts` and `predict_customer_churn`:
+The candidate models are:
+
+- Artificial Neural Network (ANN).
+- Logistic Regression.
+- Gradient Boosting.
+
+The selected model is determined using validation PR-AUC. The classification threshold is tuned using validation F1-score.
+
+The test dataset is reserved for the final evaluation after model selection and threshold tuning.
+
+### Model Artifacts
+
+Training generates model artifacts in `models/` and evaluation outputs in `results/`.
+
+The repository intentionally tracks the approved production inference artifacts:
+
+- `selected_baseline.joblib`
+- `preprocessor.joblib`
+- `metadata.json`
+- `input_schema.json`
+
+Other generated training artifacts, temporary files, and evaluation plots are excluded through `.gitignore`.
+
+## Python Prediction API
+
+The project provides validated single-customer inference through `predict_customer_churn`.
+
+After training, use the following example:
 
 ```powershell
 python -c "import json, pandas as pd; from pathlib import Path; from churn_prediction.artifacts import load_artifacts; from churn_prediction.predict import predict_customer_churn; model, prep, meta = load_artifacts('models'); schema = json.loads(Path('models/input_schema.json').read_text(encoding='utf-8')); row = {k: v['default'] for k, v in schema.items()}; print(predict_customer_churn(pd.DataFrame([row]), preprocessor=prep, model=model, threshold=meta['threshold']))"
 ```
 
-## Run the local Streamlit dashboard
+The inference helper validates input data and uses the saved preprocessing pipeline and selected model.
 
-After training, start the **ChurnWise AI** Streamlit dashboard locally:
+## Run the Streamlit Dashboard
+
+The local ChurnWise AI dashboard provides an interactive interface for customer churn prediction and analysis.
+
+Start the application from the project root:
 
 ```powershell
 python -m streamlit run app/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-Open `http://127.0.0.1:8501` in your browser. The app binds strictly to `127.0.0.1` and includes:
+Open the application:
 
-- **Dashboard:** Displays offline evaluation KPIs from the saved test evaluation report.
-- **Customer Prediction:** Organizes the 19 features from `models/input_schema.json` into a form and returns churn status, probability gauge, saved threshold, and model name.
-- **Bulk Customer Analysis:** Uploads CSV or XLSX data, previews records, validates model inputs, excludes later duplicate customer IDs (first occurrence wins), batch-scores valid rows, and downloads complete/segmented CSV and Excel reports.
-- **Customer Segmentation:** Displays High, Medium, and Low risk customer groups from the latest analysis.
-- **Model Performance:** Shows saved final test metrics, validation model comparisons, and evaluation plots.
-- **About Project:** Summarizes architecture, preprocessing, and security configuration.
+```text
+http://127.0.0.1:8501
+```
 
-### Bulk upload dataset contract
+To use an alternative port, such as 8502:
 
-Uploads must contain the following 19 feature columns with the exact names and allowed categories in `models/input_schema.json`:
+```powershell
+python -m streamlit run app/streamlit_app.py --server.address 127.0.0.1 --server.port 8502
+```
 
-`Gender`, `Senior Citizen`, `Partner`, `Dependents`, `Tenure Months`, `Phone Service`, `Multiple Lines`, `Internet Service`, `Online Security`, `Online Backup`, `Device Protection`, `Tech Support`, `Streaming TV`, `Streaming Movies`, `Contract`, `Paperless Billing`, `Payment Method`, `Monthly Charges`, and `Total Charges`.
+Then open:
 
-`CustomerID` and `CustomerName` are optional identifiers. If neither is present, the app adds a generated `Row Reference`. Identifiers and extra columns are retained in output but never passed to the model. Extra columns are reported as ignored model inputs. Numeric fields must be finite and non-negative; `Tenure Months` must be a whole number. Required values and categorical choices are validated row by row. No missing customer values are imputed during upload analysis, and the saved fitted preprocessor is never refitted.
+```text
+http://127.0.0.1:8502
+```
 
-CSV (UTF-8, UTF-8 with BOM, or Windows-1252 fallback) and Excel `.xlsx` are supported. Default limits are 20 MB and 50,000 rows. Adjust `server.maxUploadSize` in `.streamlit/config.toml` and set `CHURN_MAX_UPLOAD_MB` / `CHURN_MAX_ROWS` before launching to configure limits. Uploaded data and generated reports remain in memory for the active local session and are not written to project files.
+The dashboard includes the following sections.
 
-### Prediction threshold versus business risk bands
+### 1. Dashboard
 
-The saved model threshold (currently approximately `0.33`, read from `models/metadata.json`) determines **Likely to Churn** versus **Likely to Stay**. It is not changed by the upload feature. Business segmentation uses separate configurable probability boundaries: Low Risk is below the medium boundary (default `0.30`), Medium Risk is at least `0.30` and below the high boundary, and High Risk is at least `0.70`. These are initial operational bands, not statistically optimized cutoffs.
+Displays key evaluation metrics and an overview of the churn prediction model.
 
-The Excel export includes `Summary`, `All Customers`, `High Risk`, `Medium Risk`, `Low Risk`, and `Invalid Records` worksheets; duplicate rows are also included in a separate audit worksheet when present. CSV downloads are available for complete results, each risk segment, validation failures, and summary.
+### 2. Customer Prediction
 
-Set `CHURN_MODEL_DIR` or `CHURN_RESULTS_DIR` if your artifacts or results are stored outside `models/` and `results/`.
+Provides a form for entering individual customer details and obtaining:
 
-## Evaluation results
+- Predicted churn status.
+- Churn probability.
+- Saved classification threshold.
+- Selected model information.
 
-Local end-to-end training and evaluation were executed on the 7,043-row Telco Customer Churn dataset (4,930 train / 1,056 validation / 1,057 test).
+### 3. Bulk Customer Analysis
 
-### Validation model comparison (default 0.50 threshold)
+Supports CSV and XLSX uploads for batch prediction.
 
-Candidate models were compared strictly on the validation split and ranked by **Validation PR-AUC**:
+Features include:
 
-| Model | Val Accuracy | Val Precision | Val Recall | Val F1-score | Val ROC-AUC | Val PR-AUC |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+- File validation and preview.
+- Input schema validation.
+- Duplicate customer ID handling.
+- Batch churn prediction.
+- Customer risk classification.
+- CSV and Excel report downloads.
+
+### 4. Customer Segmentation
+
+Groups customers into High, Medium, and Low churn-risk categories using configurable probability boundaries.
+
+### 5. Model Performance
+
+Displays saved test metrics, validation model comparisons, and evaluation plots.
+
+### 6. About Project
+
+Provides an overview of the project architecture, preprocessing workflow, technology stack, and security configuration.
+
+## Bulk Upload Dataset Contract
+
+Bulk uploads must contain the following 19 model input features with the exact column names and allowed categories defined in `models/input_schema.json`.
+
+```text
+Gender
+Senior Citizen
+Partner
+Dependents
+Tenure Months
+Phone Service
+Multiple Lines
+Internet Service
+Online Security
+Online Backup
+Device Protection
+Tech Support
+Streaming TV
+Streaming Movies
+Contract
+Paperless Billing
+Payment Method
+Monthly Charges
+Total Charges
+```
+
+`CustomerID` and `CustomerName` are optional identifiers.
+
+If neither identifier is present, the application adds a generated `Row Reference`.
+
+Additional columns and identifiers are retained in the output but are not passed to the model.
+
+Numeric values must be finite and non-negative. `Tenure Months` must be a whole number.
+
+Required values and categorical choices are validated row by row. Missing customer values are not imputed during upload analysis, and the saved preprocessing pipeline is never refitted.
+
+### Upload Formats and Limits
+
+- CSV: UTF-8, UTF-8 with BOM, or Windows-1252 fallback.
+- Excel: `.xlsx`.
+- Default maximum upload size: 20 MB.
+- Default maximum row count: 50,000 rows.
+
+Upload limits can be configured using `server.maxUploadSize` in `.streamlit/config.toml` and the `CHURN_MAX_UPLOAD_MB` / `CHURN_MAX_ROWS` environment variables.
+
+Uploaded data and generated reports remain in memory for the active local Streamlit session. They are not written to project files.
+
+## Prediction Threshold and Business Risk Bands
+
+The saved model classification threshold is currently approximately `0.33`, read from `models/metadata.json`.
+
+This threshold determines whether a customer is classified as:
+
+- Likely to Churn.
+- Likely to Stay.
+
+Business risk segmentation uses separate configurable probability boundaries:
+
+| Risk Category | Probability |
+|---|---|
+| Low Risk | Below 0.30 |
+| Medium Risk | 0.30 to below 0.70 |
+| High Risk | 0.70 or above |
+
+These are initial operational risk bands, not statistically optimized business cutoffs.
+
+The Excel export includes:
+
+- Summary.
+- All Customers.
+- High Risk.
+- Medium Risk.
+- Low Risk.
+- Invalid Records.
+
+Duplicate rows are also included in a separate audit worksheet when present.
+
+CSV downloads are available for complete results, individual risk segments, validation failures, and summary information.
+
+## Evaluation Results
+
+The local training and evaluation workflow was executed on the Telco Customer Churn dataset containing 7,043 records.
+
+### Dataset Split
+
+| Dataset | Records | Percentage |
+|---|---:|---:|
+| Training | 4,930 | 70% |
+| Validation | 1,056 | 15% |
+| Testing | 1,057 | 15% |
+| **Total** | **7,043** | **100%** |
+
+### Validation Model Comparison
+
+Candidate models were compared using the validation split. Model selection was ranked by validation PR-AUC.
+
+The following results use the default classification threshold of 0.50.
+
+| Model | Validation Accuracy | Precision | Recall | F1-score | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|
 | **Gradient Boosting (Selected)** | **78.98%** | **61.79%** | 54.29% | 57.79% | **84.97%** | **64.59%** |
 | Logistic Regression | 73.77% | 50.33% | **81.43%** | 62.21% | 84.88% | 63.61% |
 | ANN | 75.00% | 51.85% | 80.00% | **62.92%** | 84.93% | 63.23% |
 
-> **Why Gradient Boosting was selected over ANN:** Although this project includes an Artificial Neural Network, the pipeline selects the deployment model objectively by highest validation PR-AUC. On medium-sized structured tabular data (~7k rows), gradient-boosted decision trees often capture non-linear feature interactions more effectively than a small feed-forward ANN. Note that the ANN achieved **75.00% validation accuracy** (not 79.38%, which is Gradient Boosting's final test accuracy).
+### Why Gradient Boosting Was Selected
 
-### Final held-out test evaluation (Gradient Boosting, tuned threshold = 0.33)
+Although the project includes an Artificial Neural Network, Gradient Boosting achieved the highest validation PR-AUC among the evaluated candidates.
 
-After selecting Gradient Boosting on validation PR-AUC, the decision threshold was tuned on the validation split to maximize validation F1 (selected threshold: `0.33`, validation F1: `65.36%`). The frozen model and threshold were then evaluated once on the untouched test split:
+The deployment model was therefore selected using the predefined validation-based model selection strategy rather than assuming the ANN would perform best.
+
+This is an important distinction: the project explores deep learning while also evaluating whether a classical machine learning model is more suitable for the available structured tabular data.
+
+### Final Held-Out Test Evaluation
+
+After selecting Gradient Boosting using validation PR-AUC, the classification threshold was tuned on the validation split to maximize F1-score.
+
+- Selected model: Gradient Boosting.
+- Selected threshold: `0.33`.
+- Validation F1-score at selected threshold: `65.36%`.
+
+The frozen model and threshold were then evaluated once on the held-out test split.
 
 | Metric | Final Test Result |
-| :--- | :---: |
-| **Accuracy** | **79.38%** |
-| **Precision** | **59.13%** |
-| **Recall** | **72.60%** |
-| **F1-score** | **65.18%** |
-| **ROC-AUC** | **85.25%** |
-| **PR-AUC** | **67.68%** |
+|---|---:|
+| Accuracy | **79.38%** |
+| Precision | **59.13%** |
+| Recall | **72.60%** |
+| F1-score | **65.18%** |
+| ROC-AUC | **85.25%** |
+| PR-AUC | **67.68%** |
 
-The original notebook under `notebooks/` is preserved as an academic record; its earlier exploratory comparison evaluated models on the test split, so the modular `src/churn_prediction/` pipeline should be treated as the authoritative implementation.
+These results represent the reported evaluation of this dataset and experimental setup. They should not be interpreted as guaranteed performance on new customer populations.
+
+### Notebook and Modular Pipeline
+
+The original academic notebook under `notebooks/` is preserved as an academic record.
+
+Its earlier exploratory comparison evaluated models on the test split. Therefore, the modular implementation under `src/churn_prediction/` should be treated as the authoritative implementation for the validation-based model selection and final evaluation workflow.
 
 ## Testing
 
@@ -214,41 +486,72 @@ Run the automated test suite from the repository root:
 python -m pytest -v
 ```
 
-Verify CLI help and package imports:
+Verify the training CLI:
 
 ```powershell
 python -m churn_prediction.train --help
+```
+
+Verify the package import:
+
+```powershell
 python -c "import churn_prediction; print('Package import successful')"
 ```
 
-Unit and regression tests cover dataset validation, stratified splitting/preprocessing, metric calculation, threshold tuning, artifact save/load validation, prediction input/output validation, and Streamlit dashboard/form integration.
+The test suite covers:
 
-## Security and responsible use
+- Dataset loading and validation.
+- Stratified data splitting.
+- Preprocessing.
+- Model evaluation and metric calculation.
+- Threshold tuning.
+- Model artifact saving and loading.
+- Prediction input and output validation.
+- Batch prediction.
+- Customer segmentation.
+- Report generation.
+- Streamlit dashboard and upload functionality.
 
-- Never commit `.env` files, credentials, private customer data, trained model binaries, or unlicensed datasets.
-- Treat serialized `.joblib` and `.keras` artifacts as trusted code: `joblib.load()` can execute arbitrary code if given an untrusted file.
-- The Streamlit interface binds to `127.0.0.1:8501` by default. Anonymous Streamlit usage statistics are disabled in `.streamlit/config.toml`.
-- Bulk uploads are processed locally and kept in Streamlit session memory; the app does not write uploaded customer files or generated reports to disk or call external APIs with customer data. Clear the browser session when finished and do not use shared/untrusted machines for sensitive customer files.
-- The local app has no authentication. Do not expose it to a public or shared network without a separate security and privacy design.
-- Churn probability is an estimate, not certainty. Validate calibration, fairness, and business thresholds before any real-world deployment.
+See `docs/FINAL_VERIFICATION_REPORT.md` and `docs/CODE_COVERAGE_REPORT.md` for the project verification and coverage reports.
+
+## Security and Responsible Use
+
+- Never commit `.env` files, credentials, private customer data, unapproved model binaries, or unlicensed datasets.
+- Only the approved production inference artifacts listed in this README are intentionally tracked.
+- Treat serialized `.joblib` and `.keras` artifacts as trusted code. Loading an untrusted serialized artifact can execute arbitrary code.
+- The Streamlit application binds to `127.0.0.1` by default.
+- Anonymous Streamlit usage statistics are disabled in `.streamlit/config.toml`.
+- Bulk uploads are processed locally and retained in Streamlit session memory. The application does not write uploaded customer files or generated reports to disk or send customer data to external APIs.
+- Clear the browser session when finished, and do not use shared or untrusted machines for sensitive customer data.
+- The local application does not include authentication. Do not expose it to a public or shared network without a separate security and privacy design.
+- Churn probability is an estimate, not a certainty. Validate model calibration, fairness, and business thresholds before real-world use.
 
 ## Limitations
 
-- Bulk analysis is local-session processing, not a multi-user database-backed service; no database, authentication, or production API server is included.
-- Threshold tuning optimizes F1-score uniformly; real retention campaigns may prefer weighting recall or expected customer lifetime value differently.
-- Model performance depends on dataset provenance, feature schema consistency, and pinned dependency versions.
+- Bulk analysis is local-session processing, not a multi-user database-backed service.
+- The project does not include a database, authentication system, or production API server.
+- Threshold tuning optimizes F1-score uniformly. Real retention campaigns may require a different objective based on recall, intervention cost, or expected customer lifetime value.
+- Model performance depends on dataset provenance, feature schema consistency, and dependency versions.
+- Evaluation results on one dataset do not guarantee generalization to other customer populations.
 
-## Future improvements
+## Future Improvements
 
-- Add local/global explainability (e.g., SHAP feature attributions) for individual predictions.
-- Add k-fold cross-validation and probability calibration curves.
-- Add data-drift monitoring and subgroup fairness checks.
-- Package a FastAPI inference service with structured logging if moving toward production deployment.
+Potential extensions include:
+
+- Local and global model explainability using SHAP feature attributions.
+- K-fold cross-validation.
+- Probability calibration analysis.
+- Data-drift monitoring.
+- Subgroup fairness evaluation.
+- A FastAPI inference service with structured logging.
+- Automated model monitoring and retraining workflows.
 
 ## Author
 
-*Pending author details (to be added prior to GitHub publication).*
+**Pavithra**
+
+GitHub: [Pavithra791](https://github.com/Pavithra791)
 
 ## License
 
-*No license selected yet (to be added prior to GitHub publication).*
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
